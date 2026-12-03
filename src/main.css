@@ -1,94 +1,319 @@
 @import "tailwindcss";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/*
+  Design language: round controls on a square grid.
+  A maimai cabinet is a circular screen ringed by buttons, so everything you
+  can press is a pill or a circle, and everything that holds content is a
+  square-cornered panel divided by hairlines. The teal disc with a number in
+  it always means "this many cabinets", on the map, in lists and on a page.
+*/
+
+:root {
+  --surface: #ffffff;
+  --surface-sunken: #f4f6f7;
+  --surface-raised: #ffffff;
+  --line: #e1e6e8;
+  --line-strong: #c9d0d3;
+  --ink: #0f1416;
+  --ink-muted: #5c686d;
+  --ink-faint: #89949a;
+  --brand: #41bccc;
+  --brand-text: #0c7482;
+  --brand-wash: rgb(65 188 204 / 0.14);
+  --on-brand: #06272c;
+  --coral: #f35659;
+  --coral-text: #c5373a;
+  --coral-wash: rgb(243 86 89 / 0.12);
+  --shadow-float: 0 1px 2px rgb(15 20 22 / 0.06), 0 8px 24px rgb(15 20 22 / 0.12);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #111618;
+    --surface-sunken: #181e21;
+    --surface-raised: #1b2225;
+    --line: #283034;
+    --line-strong: #3a4449;
+    --ink: #f1f4f5;
+    --ink-muted: #9ba6ab;
+    --ink-faint: #6f7b80;
+    --brand-text: #5ccad8;
+    --brand-wash: rgb(65 188 204 / 0.18);
+    --coral-text: #ff8587;
+    --coral-wash: rgb(243 86 89 / 0.18);
+    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
+  }
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-faint: var(--ink-faint);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-wash: var(--brand-wash);
+  --color-on-brand: var(--on-brand);
+  --color-coral: var(--coral);
+  --color-coral-text: var(--coral-text);
+  --color-coral-wash: var(--coral-wash);
+
+  --shadow-float: var(--shadow-float);
+}
+
+/* Neutrals for components that still use Tailwind's gray scale (the forum),
+   tuned to sit with the teal instead of Tailwind's bluer default. */
+@theme {
+  --color-gray-50: #f4f6f7;
+  --color-gray-100: #eceff1;
+  --color-gray-200: #e1e6e8;
+  --color-gray-300: #c9d0d3;
+  --color-gray-400: #9ba6ab;
+  --color-gray-500: #6a767b;
+  --color-gray-600: #4b565b;
+  --color-gray-700: #283034;
+  --color-gray-800: #1b2225;
+  --color-gray-900: #111618;
+  --color-gray-950: #0a0d0f;
+}
 
 @layer base {
   html {
-    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
   }
-  
-  .font-serif {
-    font-family: "IBM Plex Serif", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+
+  body {
+    min-height: 100dvh;
+    background: var(--surface);
+    color: var(--ink);
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    font-feature-settings: "tnum" 1;
   }
-  
-  .font-mono {
-    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  button,
+  [role="button"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-text);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--brand-wash);
   }
 }
 
 @layer components {
-  .border-grid-item {
-    box-shadow: 
-      inset 1px 0 0 0 rgb(229 231 235), /* left border */
-      inset 0 1px 0 0 rgb(229 231 235); /* top border */
-  }
-  
-  /* Alternative approach using CSS borders with negative margins */
-  .border-grid-alt {
-    border: 1px solid rgb(229 231 235);
-    margin: -1px 0 0 -1px;
-  }
-
-  /* Safari safe area support */
-  .safe-area-screen {
-    height: 100vh;
-    height: 100dvh; /* Dynamic viewport height for mobile browsers */
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  .safe-area-container {
-    height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
+  /* Buttons: always pills. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color 120ms, border-color 120ms, opacity 120ms;
   }
 
-  .safe-area-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
+  .btn:hover {
+    background: var(--surface-sunken);
   }
 
-  .safe-area-top {
-    padding-top: env(safe-area-inset-top);
+  .btn:disabled {
+    opacity: 0.5;
   }
 
-  /* Ensure proper safe area handling for iOS Safari */
-  @supports (padding: max(0px)) {
-    .safe-area-bottom {
-      padding-bottom: max(env(safe-area-inset-bottom), 16px);
-    }
+  .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--on-brand);
   }
 
-  /* iOS Safari optimizations for better fullscreen experience */
-  body {
-    /* Prevent rubber band scrolling on iOS */
-    overscroll-behavior-y: none;
-    /* Optimize touch interactions */
-    -webkit-touch-callout: none;
-    -webkit-tap-highlight-color: transparent;
+  .btn-primary:hover {
+    background: color-mix(in srgb, var(--brand) 86%, var(--ink));
   }
 
-  /* Full height container for PWA mode */
-  html, body, #root {
-    height: 100vh;
-    height: 100dvh; /* Dynamic viewport height */
-    overflow-x: hidden;
+  .btn-sm {
+    height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
   }
 
-  /* Better scroll behavior for iOS Safari toolbar hiding */
-  .scroll-container {
-    height: 100vh;
-    height: 100dvh;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    border-radius: 999px;
+    color: var(--ink-muted);
+    transition: background-color 120ms, color 120ms;
   }
 
-  /* PWA standalone mode adjustments */
-  @media all and (display-mode: standalone) {
-    body {
-      /* Additional styling when launched from home screen */
-      background-color: #ffffff;
-    }
+  .icon-btn:hover {
+    background: var(--surface-sunken);
+    color: var(--ink);
+  }
+
+  /* Filter chips: a pressed chip turns solid ink. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 2rem;
+    padding: 0 0.75rem;
+    flex: none;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+  }
+
+  .chip:hover {
+    background: var(--surface-sunken);
+  }
+
+  .chip[aria-pressed="true"],
+  .chip[data-active="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+
+  .chip:disabled {
+    opacity: 0.5;
+  }
+
+  /* The cabinet disc. */
+  .cab-disc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--disc, 2.25rem);
+    height: var(--disc, 2.25rem);
+    flex: none;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-weight: 600;
+    font-size: calc(var(--disc, 2.25rem) * 0.44);
+    line-height: 1;
+  }
+
+  .cab-disc[data-state="soon"] {
+    background: transparent;
+    color: var(--ink-muted);
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  }
+
+  /* Small tags that describe, rather than do, something. */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    height: 1.375rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .tag-new {
+    background: var(--coral-wash);
+    color: var(--coral-text);
+  }
+
+  .live-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 999px;
+    background: var(--brand);
+  }
+
+  .live-dot[data-live="true"] {
+    animation: live-pulse 2s ease-out infinite;
+  }
+
+  .live-dot[data-state="closed"] {
+    background: var(--ink-faint);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(65 188 204 / 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.45rem rgb(65 188 204 / 0);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise-in {
+  animation: rise-in 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in,
+  .live-dot[data-live="true"] {
+    animation: none;
   }
 }

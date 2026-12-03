@@ -1,63 +1,64 @@
-import { useNavigate } from 'react-router-dom'
-import { List, Location } from '@carbon/icons-react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowLeft, List, Map as MapIcon } from '@carbon/icons-react'
 import AuthButton from './AuthButton'
+import SavedMenu from './SavedMenu'
 
-function Navbar({ currentView = 'list', showBackButton = false, onBackClick, hideViewToggle = false }) {
-  const navigate = useNavigate()
-
-  const handleNavigation = (path) => {
-    if ('startViewTransition' in document) {
-      document.startViewTransition(() => {
-        navigate(path)
-      })
-    } else {
-      navigate(path)
-    }
-  }
+function ViewSwitch({ current }) {
+  const { search } = useLocation()
+  const views = [
+    { id: 'map', label: 'Map', icon: MapIcon },
+    { id: 'list', label: 'List', icon: List },
+  ]
 
   return (
-    <div className="p-2 border-b w-full border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-black dark:text-white z-[1000] max-h-[3rem] flex flex-row justify-between items-center gap-2">
-      <div className="flex flex-row items-center gap-1">
-        {showBackButton && (
-          <button 
-            onClick={onBackClick}
-            className="p-2 hover:bg-gray-100 rounded-md transition-colors duration-200 dark:hover:bg-gray-800"
+    <nav aria-label="View" className="flex items-center p-0.5 rounded-full bg-sunken">
+      {views.map((view) => {
+        const { id, label } = view
+        const Icon = view.icon
+        const active = current === id
+        return (
+          <Link
+            key={id}
+            to={{ pathname: `/${id}`, search }}
+            aria-current={active ? 'page' : undefined}
+            aria-label={label}
+            className={`flex items-center gap-1.5 h-7 px-3 rounded-full text-sm transition-colors ${
+              active ? 'bg-ink text-surface font-medium' : 'text-muted hover:text-ink'
+            }`}
           >
-            <svg width="24" height="24" fill="none" stroke="currentColor" className="dark:text-white" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-        )}
-        <img src="/kuma.png" alt="Kuma" className="aspect-auto w-10 mt-[-.25rem] mr-[-.15rem]" />
-        <h1 className="text-2xl hidden md:block font-regular">Maimai North America</h1>
-        <h1 className="text-2xl block md:hidden font-regular">Maimai NA</h1>
-        <span className="text-2xl font-extralight text-gray-500 dark:text-gray-300 hidden md:block">Directory</span>
-        {!hideViewToggle && (
-          <div className="flex flex-row items-center gap-2 ml-2">
-            {currentView === 'map' ? (
-              <button
-                onClick={() => handleNavigation('/list')}
-                className="w-fit py-2 md:py-1 px-2 text-black dark:text-white rounded-md text-md bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 transition-all duration-200 hover:shadow-sm active:scale-95 flex justify-between items-center gap-1"
-              >
-                <List size={16} />
-                <span className="hidden md:block">List View</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => handleNavigation('/map')}
-                className="w-fit py-2 md:py-1 px-2 text-black dark:text-white rounded-md text-md bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 transition-all duration-200 hover:shadow-sm active:scale-95 flex justify-between items-center gap-1"
-              >
-                <Location size={16} />
-                <span className="hidden md:block">Map View</span>
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-      <div className="flex flex-row items-center gap-2">
+            <Icon size={16} />
+            <span className="hidden sm:inline">{label}</span>
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+function Navbar({ currentView = null, onBack = null }) {
+  return (
+    <header className="relative z-[1100] h-12 shrink-0 px-2 flex items-center gap-2 bg-surface border-b border-line">
+      {onBack && (
+        <button type="button" onClick={onBack} className="icon-btn" aria-label="Back">
+          <ArrowLeft size={20} />
+        </button>
+      )}
+      <Link to="/map" className="flex items-center gap-1.5 rounded-full pr-2 min-w-0">
+        <img src="/kuma.png" alt="" className="w-9 h-9 -mt-1 object-contain shrink-0" />
+        <span className="text-base sm:text-lg leading-none text-ink whitespace-nowrap">
+          <span className="font-medium">
+            Maimai <span className="hidden md:inline">North America</span>
+            <span className="md:hidden">NA</span>
+          </span>
+          <span className="hidden lg:inline font-light text-muted"> Directory</span>
+        </span>
+      </Link>
+      {currentView && <ViewSwitch current={currentView} />}
+      <div className="ml-auto flex items-center gap-1">
+        <SavedMenu />
         <AuthButton />
       </div>
-    </div>
+    </header>
   )
 }
 
