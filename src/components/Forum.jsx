@@ -3,7 +3,7 @@ import { getPosts, createPost, reactToPost, deletePost, updatePost } from '../ut
 import { getCurrentUser, loginWithDiscord } from '../utils/authApi'
 import { TrashCan } from '@carbon/icons-react'
 
-function Forum({ storeId, locationName }) {
+function Forum({ storeId, locationName, action = null }) {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -140,19 +140,20 @@ function Forum({ storeId, locationName }) {
 
   if (loading) {
     return (
-      <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-        Loading forum...
+      <div className="p-5 md:p-6 text-sm text-muted">
+        Loading reports…
       </div>
     )
   }
 
   return (
-    <div className="bg-white dark:bg-gray-900 border-y md:border-x border-gray-200 dark:border-gray-700 border-t-0 mt-0 md:mt-0">
-      <div className="p-6">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
-            Feed
+    <div>
+      <div className="p-5 md:p-6">
+        <div className="flex justify-between items-center gap-3 mb-4">
+          <h2 className="text-sm font-medium text-muted">
+            Cabinet reports from players
           </h2>
+          {action}
           {/* Posting feature disabled for now */}
           {/* <button
             onClick={() => {
@@ -170,16 +171,16 @@ function Forum({ storeId, locationName }) {
         </div>
 
         {posts.length === 0 ? (
-          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-            <p>No issues reported</p>
-            <p className="text-sm mt-2">Click the report button to report an issue with the game at this location.</p>
+          <div className="py-2">
+            <p className="text-ink">No issues reported here.</p>
+            <p className="text-sm text-muted mt-1">Sticky button, dead sensor, cabinet offline? Report it so the next player knows before they travel.</p>
           </div>
         ) : (
           <div className="space-y-4">
             {posts.map((post) => (
               <div
                 key={post.id}
-                className={`border rounded-lg p-4 transition-colors ${
+                className={`border p-4 transition-colors ${
                   post.type === 'report' && post.resolved
                     ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
                     : post.type === 'report'
