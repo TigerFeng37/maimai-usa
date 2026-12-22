@@ -114,14 +114,18 @@ jobs:
     - name: Deploy to Cloudflare Pages
       if: steps.update.outputs.changes_detected == 'true' || github.event.inputs.force_update == 'true'
       id: deploy
-      uses: cloudflare/pages-action@v1
-      with:
-        apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        projectName: ${{ secrets.CLOUDFLARE_PROJECT_NAME }}
-        directory: dist
-        gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-        wranglerVersion: '3'
+      shell: bash
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        PROJECT_NAME: ${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+        DEPLOY_BRANCH: ${{ github.ref_name }}
+      run: |
+        npx --yes wrangler@3 pages deploy dist \
+          --project-name="$PROJECT_NAME" \
+          --branch="$DEPLOY_BRANCH" | tee deploy.log
+        url=$(grep -oE 'https://[^[:space:]]+\.pages\.dev' deploy.log | head -1 || true)
+        echo "url=$url" >> "$GITHUB_OUTPUT"
     
     - name: Create summary
       if: always()
