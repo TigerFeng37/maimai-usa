@@ -13,6 +13,7 @@ import { getCurrentUser } from './utils/authApi';
 import { getFavorites } from './utils/favoritesApi';
 import { isRecentLocation } from './utils/recentLocations';
 import './mapStyles.css';
+import { CARTO_TILE_URL } from './utils/cartoTiles';
 
 const DEFAULT_MAP_CENTER = [39.8283, -98.5795];
 const DEFAULT_MAP_ZOOM = typeof window !== 'undefined' && window.innerWidth >= 768 ? 5 : 3;
@@ -358,7 +359,7 @@ function MapView() {
           <TileLayer
             className="dark:contrast-[.95] dark:saturate-0 dark:hue-rotate-15 dark:invert"
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+            url={CARTO_TILE_URL}
           />
           {locationsWithCoords.flatMap((location, index) => {
             const worldCopies = [-2, -1, 0, 1, 2];

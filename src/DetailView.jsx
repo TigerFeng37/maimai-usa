@@ -10,6 +10,7 @@ import FavoriteButton from './components/FavoriteButton'
 import { createPost } from './utils/forumApi'
 import { getCurrentUser, loginWithDiscord } from './utils/authApi'
 import { getPeopleCount, updatePeopleCount } from './utils/peopleCountApi'
+import { CARTO_TILE_URL } from './utils/cartoTiles'
 
 // Fix for default markers in React-Leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -433,7 +434,7 @@ function DetailView() {
                     <TileLayer
                         className="dark:invert dark:contrast-[.95] dark:saturate-0 dark:hue-rotate-15"
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                        url={CARTO_TILE_URL}
                     />
                     <Marker
                         position={[location.lat, location.lng]}
@@ -461,7 +462,7 @@ function DetailView() {
                     <TileLayer
                         className="dark:invert dark:contrast-[.95] dark:saturate-0 dark:hue-rotate-15"
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                        url={CARTO_TILE_URL}
                     />
                     <Marker
                         position={[location.lat, location.lng]}
@@ -670,7 +671,7 @@ function DetailView() {
                   <TileLayer
                     className="dark:invert dark:contrast-[.95] dark:saturate-0 dark:hue-rotate-15"
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                    url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                    url={CARTO_TILE_URL}
                   />
                   <Marker
                     position={[location.lat, location.lng]}
