@@ -35,7 +35,18 @@ async function fetchWithTimeout(url, options = {}, timeout = 10000) {
  * Get current authenticated user
  * @returns {Promise<Object|null>} User object or null if not authenticated
  */
-export async function getCurrentUser() {
+// Every screen asks "who is signed in?" on mount. Share one request between
+// them; signing in or out reloads the page, which clears this.
+let currentUserRequest = null
+
+export function getCurrentUser() {
+  if (!currentUserRequest) {
+    currentUserRequest = fetchCurrentUser()
+  }
+  return currentUserRequest
+}
+
+async function fetchCurrentUser() {
   try {
     // /api/user endpoint uses API_BASE_URL which already includes /api
     const response = await fetchWithTimeout(`${API_BASE_URL}/user`, {

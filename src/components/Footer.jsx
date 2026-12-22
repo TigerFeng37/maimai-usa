@@ -1,55 +1,47 @@
-import React from 'react'
-
 function Footer({ isMapView = false }) {
-  const currentYear = new Date().getFullYear()
+  const disclaimer =
+    'This is an unofficial directory. All location data is provided as-is. Please verify hours and availability with individual locations.'
+  const credit = (
+    <span className="shrink-0">
+      Created by FENGUY &nbsp;|&nbsp; Last updated: {new Date().toLocaleDateString()}
+    </span>
+  )
+
+  // The map keeps every pixel it can: one quiet line, and nothing on phones.
+  if (isMapView) {
+    return (
+      <footer className="hidden md:flex shrink-0 items-center justify-between gap-4 px-3 h-8 bg-surface border-t border-line text-xs text-muted">
+        <span className="truncate">{disclaimer}</span>
+        {credit}
+      </footer>
+    )
+  }
 
   return (
-    <footer className={`w-full shrink-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 dark:text-white ${
-      isMapView ? 'z-[998]' : ''
-    }`}>
-      {/* Top section - only show when not in map view */}
-      {!isMapView && (
-        <div className="w-full mx-auto px-4 py-6">
-          <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-            {/* Logo and branding */}
-            <div className="flex flex-row items-center gap-1">
-              <img src="/kuma.png" alt="Kuma" className="aspect-auto w-8 mt-[-.25rem] mr-[-.15rem]" />
-              <span className="text-lg font-regular">Maimai USA</span>
-              <span className="text-lg font-extralight text-gray-500 dark:text-gray-300">Directory</span>
-            </div>
-            
-            {/* Links and info */}
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
-              <div className="flex flex-row items-center gap-4">
-                <a 
-                  href="https://maimai.sega.com/" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="hover:text-gray-900 transition-colors duration-200"
-                >
-                  maimai Official Site ↗
-                </a>
-                <a 
-                  href="https://discord.gg/pVh2MjXR" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="hover:text-gray-900 transition-colors duration-200"
-                >
-                  GekiChuMai Discord ↗
-                </a>
-              </div>
-            </div>
-          </div>
+    <footer className="shrink-0 mt-auto bg-surface border-t border-line text-sm text-muted">
+      <div className="max-w-5xl mx-auto px-5 md:px-4 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="flex items-center gap-1.5">
+          <img src="/kuma.png" alt="" className="w-8 h-8 -mt-1 object-contain" />
+          <span className="text-base text-ink">
+            <span className="font-medium">Maimai North America</span>
+            <span className="font-light text-muted"> Directory</span>
+          </span>
         </div>
-      )}
-      
-      {/* Bottom section - always show */}
-      <div className={`w-full border-t border-gray-100 dark:border-gray-700 text-xs text-gray-500 dark:text-gray-400 flex flex-col md:flex-row md:justify-between md:items-center gap-1 md:gap-2 ${
-        isMapView ? 'px-4 py-2' : 'p-4'
-      }`}>
-          <span className="font-medium leading-snug">This is an unofficial directory. All location data is provided as-is. Please verify hours and availability with individual locations.</span>
-          <span className="font-light shrink-0">Created by FENGUY &nbsp;&nbsp;|&nbsp;&nbsp; Last updated: {new Date().toLocaleDateString()}</span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a href="https://maimai.sega.com/" target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline">
+            maimai official site
+          </a>
+          <a href="https://discord.gg/pVh2MjXR" target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline">
+            GekiChuMai Discord
+          </a>
         </div>
+      </div>
+      <div className="border-t border-line">
+        <div className="max-w-5xl mx-auto px-5 md:px-4 py-4 flex flex-col md:flex-row md:justify-between gap-2 text-xs">
+          <span className="leading-snug">{disclaimer}</span>
+          {credit}
+        </div>
+      </div>
     </footer>
   )
 }
