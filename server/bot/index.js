@@ -3,6 +3,8 @@ import { Client, GatewayIntentBits, SlashCommandBuilder, REST, Routes, EmbedBuil
 import fetch from 'node-fetch'
 
 const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:3001'
+// Must match BOT_API_SECRET on the API server
+const BOT_HEADERS = { 'X-Bot-Secret': process.env.BOT_API_SECRET || '' }
 
 // Initialize Discord client
 const client = new Client({
@@ -56,7 +58,9 @@ function findStore(query) {
 // API helper functions
 async function getFavorites(discordUserId) {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/favorites/users/${discordUserId}`)
+    const response = await fetch(`${API_BASE_URL}/api/favorites/users/${discordUserId}`, {
+      headers: BOT_HEADERS
+    })
     if (response.status === 404) {
       return { favoriteStores: [] }
     }
@@ -74,7 +78,7 @@ async function addFavorite(discordUserId, storeId) {
   try {
     const response = await fetch(`${API_BASE_URL}/api/favorites/users/${discordUserId}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...BOT_HEADERS, 'Content-Type': 'application/json' },
       body: JSON.stringify({ storeId })
     })
     if (!response.ok) {
@@ -89,8 +93,9 @@ async function addFavorite(discordUserId, storeId) {
 
 async function removeFavorite(discordUserId, storeId) {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/favorites/users/${discordUserId}`, {
-      method: 'DELETE'
+    const response = await fetch(`${API_BASE_URL}/api/favorites/users/${discordUserId}/${storeId}`, {
+      method: 'DELETE',
+      headers: BOT_HEADERS
     })
     if (!response.ok) {
       throw new Error(`API error: ${response.status}`)

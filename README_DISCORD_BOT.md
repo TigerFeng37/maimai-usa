@@ -184,6 +184,7 @@ Bot 调用 API 添加收藏
 | `DISCORD_GUILD_ID` | ❌ | 测试服务器 ID (可选) |
 | `DISCORD_REGISTER_GLOBAL` | ❌ | 是否注册全局命令 |
 | `API_BASE_URL` | ✅ | 后端 API 地址 |
+| `BOT_API_SECRET` | ✅ | Bot 与后端 API 共享的密钥，两边必须设置相同的值 |
 | `FRONTEND_URL` | ✅ | 前端网站地址 |
 
 ## 开发建议

@@ -2,6 +2,7 @@ import express from 'express'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
 import fs from 'fs/promises'
+import { timingSafeEqual } from 'crypto'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -39,6 +40,17 @@ async function saveUsers(users) {
 // Middleware to check authentication
 function requireAuth(req, res, next) {
   if (req.user) {
+    next()
+  } else {
+    res.status(401).json({ error: 'Authentication required' })
+  }
+}
+
+// Middleware for bot-only routes. Rejects every request when BOT_API_SECRET is unset.
+function requireBotSecret(req, res, next) {
+  const expected = Buffer.from(process.env.BOT_API_SECRET || '')
+  const provided = Buffer.from(req.get('x-bot-secret') || '')
+  if (expected.length > 0 && provided.length === expected.length && timingSafeEqual(provided, expected)) {
     next()
   } else {
     res.status(401).json({ error: 'Authentication required' })
@@ -199,7 +211,7 @@ router.delete('/:storeId', requireAuth, async (req, res) => {
 })
 
 // GET /api/favorites/users/:discordUserId - Get favorites by Discord user ID (for bot)
-router.get('/users/:discordUserId', async (req, res) => {
+router.get('/users/:discordUserId', requireBotSecret, async (req, res) => {
   try {
     const { discordUserId } = req.params
 
@@ -222,7 +234,7 @@ router.get('/users/:discordUserId', async (req, res) => {
 })
 
 // POST /api/favorites/users/:discordUserId - Add favorite by Discord user ID (for bot)
-router.post('/users/:discordUserId', async (req, res) => {
+router.post('/users/:discordUserId', requireBotSecret, async (req, res) => {
   try {
     const { discordUserId } = req.params
     const { storeId } = req.body
@@ -269,7 +281,7 @@ router.post('/users/:discordUserId', async (req, res) => {
 })
 
 // DELETE /api/favorites/users/:discordUserId/:storeId - Remove favorite by Discord user ID (for bot)
-router.delete('/users/:discordUserId/:storeId', async (req, res) => {
+router.delete('/users/:discordUserId/:storeId', requireBotSecret, async (req, res) => {
   try {
     const { discordUserId, storeId } = req.params
 
