@@ -1075,6 +1075,22 @@
   },
   {
     "code": "N/A",
+    "name": "Game Underground",
+    "city": "Waltham",
+    "state": "MA",
+    "address": "349 Moody St, Waltham, MA 02453",
+    "cab_count": 2,
+    "index": "-",
+    "lat": 42.3702871,
+    "lng": -71.2373325,
+    "geocoded": true,
+    "geocoded_address": "349 Moody St, Waltham, MA 02453",
+    "active": true,
+    "storeid": "18267",
+    "phone": "(508) 283-1503"
+  },
+  {
+    "code": "N/A",
     "name": "Gatcha Allston",
     "city": "Boston",
     "state": "MA",
