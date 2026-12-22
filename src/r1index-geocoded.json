@@ -1470,7 +1470,7 @@
     "city": "Mountain View",
     "state": "CA",
     "address": "1313 W El Camino Real, Suite A, Mountain View, CA 94040",
-    "cab_count": "N/A",
+    "cab_count": 2,
     "index": "-",
     "lat": 37.3956,
     "lng": -122.0775,
